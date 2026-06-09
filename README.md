@@ -1,55 +1,84 @@
 # InkGuard
 
-InkGuard is a simple blogging platform built with Python. It allows anyone to read published articles while restricting post creation and management to authenticated creators.
+InkGuard is a feature-rich blogging platform built with FastAPI and SQLAlchemy. It allows public visitors to browse and read articles while providing creators with secure authentication, profile customization, and multiple content upload options.
 
 ## Key Features
 
-- Public article browsing and reading
-- Creator authentication for post access
-- Secure endpoint structure for login and content management
-- Lightweight Python backend with organized app modules
+- **Public article browsing** — Browse and read articles without authentication
+- **Creator authentication** — Secure login system for content creators
+- **Profile management** — Creators can upload and manage profile pictures (PNG, JPEG)
+- **PDF article uploads** — Creators can publish articles as PDF documents
+- **Text article creation** — Creators can write and publish text-based articles
+- **Database migrations** — Alembic for version-controlled schema management
+- **Secure file handling** — Organized file upload management with validation
+- **Protected endpoints** — JWT-based authorization for creator-only operations
 
 ## Who Can Do What
 
-- **Visitors**: Browse and read articles without signing in.
-- **Creators**: Log in to write, edit, and manage their posts.
+- **Visitors**: Browse and read all published articles without signing in
+- **Creators**:
+  - Register and log in securely
+  - Upload and update profile pictures
+  - Publish articles (both text and PDF documents)
+  - Manage and edit their own articles
+  - Update profile information
 
 ## Project Structure
 
-- `main.py` — application entry point
-- `pyproject.toml` — project dependencies and metadata
+- `main.py` — FastAPI application entry point
+- `pyproject.toml` — Project dependencies and metadata
+- `alembic/` — Database migration management with Alembic
+  - `env.py` — Alembic migration environment
+  - `versions/` — Database migration scripts
 - `app/api/` — API endpoint implementations
-  - `article.py` — article-related routes
-  - `creator.py` — creator account routes
-  - `login.py` — authentication routes
-- `app/core/` — core application logic
-  - `config.py` — configuration settings
-  - `security.py` — authentication and authorization helpers
-- `app/db/` — database setup
-  - `base.py` — model base class
-  - `db.py` — database connection and session management
-- `app/models/` — domain models
-  - `article.py` — article model
-  - `creator.py` — creator model
-- `app/schema/` — request/response schema definitions
-  - `schema.py`
+  - `article.py` — Article management routes (create, read, update, PDF upload)
+  - `creator.py` — Creator account and profile routes (register, profile picture upload, update profile)
+  - `login.py` — Authentication and JWT token routes
+- `app/core/` — Core application logic
+  - `config.py` — Configuration settings
+  - `security.py` — Password hashing, JWT token generation, and authentication verification
+- `app/db/` — Database management
+  - `base.py` — SQLAlchemy model base class
+  - `db.py` — Database connection and session management
+- `app/models/` — Data models
+  - `model.py` — Creator and Article SQLAlchemy models
+- `app/schema/` — Request/response schemas
+  - `schema.py` — Pydantic schemas for validation and documentation
+- `static/profile_picture/` — Storage for uploaded creator profile pictures
+- `upload/article/` — Storage for uploaded PDF articles
 
 ## Getting Started
 
 ### Prerequisites
 
-- Python 3.11+ (or the version configured for the project)
+- Python 3.14 or higher
 - A virtual environment tool such as `venv`
+- PostgreSQL (or configured database)
 
-### Install Dependencies
+### Installation
+
+1. Create and activate a virtual environment:
 
 ```bash
 python -m venv .venv
-.\.venv\Scripts\activate
+.\.venv\Scripts\activate  # On Windows
+# or
+source .venv/bin/activate  # On Linux/Mac
+```
+
+2. Install dependencies:
+
+```bash
 pip install -r requirements.txt
 ```
 
-> If this repository uses `pyproject.toml` with Poetry or other dependency tools, install dependencies according to that workflow.
+3. Configure your database connection in `app/core/config.py`
+
+4. Run database migrations:
+
+```bash
+alembic upgrade head
+```
 
 ### Run the Application
 
@@ -57,14 +86,61 @@ pip install -r requirements.txt
 uvicorn main:app --reload
 ```
 
-The app should be available at `http://127.0.0.1:8000`.
+The app will be available at `http://127.0.0.1:8000`.
 
-## Usage
+API documentation is available at `http://127.0.0.1:8000/docs`.
 
-- Visit the public article listing to read content.
-- Use the login endpoint to authenticate as a creator.
-- Authenticated creators can create and manage articles through protected routes.
+## API Usage
 
-## Notes
+### Public Endpoints
 
-This project provides a foundation for a blogging platform where reading is open but writing is gated behind creator login. It is intended for further extension with frontend integration, richer authentication, and persistence.
+- `GET /article/` — List all published articles
+- `GET /article/{article_id}` — Get a specific article
+
+### Creator Endpoints (Authentication Required)
+
+**Registration & Authentication:**
+
+- `POST /creator/` — Register a new creator with optional profile picture
+- `POST /login/` — Login and receive JWT token
+
+**Profile Management:**
+
+- `GET /creator/{creator_id}` — Get creator profile
+- `PATCH /creator/` — Update creator profile and picture (requires authentication)
+
+**Article Management:**
+
+- `POST /article/upload` — Upload a PDF article (requires authentication)
+- `POST /article/` — Create a text article (requires authentication)
+- `PUT /article/{article_id}` — Update an article (requires authentication)
+
+## Database Migrations
+
+InkGuard uses Alembic for schema versioning and migrations.
+
+```bash
+# Create a new migration after model changes
+alembic revision --autogenerate -m "description of changes"
+
+# Apply migrations
+alembic upgrade head
+
+# Rollback last migration
+alembic downgrade -1
+```
+
+## File Uploads
+
+- **Profile Pictures**: PNG and JPEG formats supported, stored in `static/profile_picture/`
+- **Articles**: PDF documents supported, stored in `upload/article/`
+- All uploads include validation and unique filename generation
+
+## Technology Stack
+
+- **FastAPI** — Modern Python web framework for building APIs
+- **SQLAlchemy** — SQL toolkit and ORM
+- **Alembic** — Database migration tool
+- **Pydantic** — Data validation using Python type hints
+- **JWT (PyJWT)** — Secure token-based authentication
+- **Argon2** — Password hashing library
