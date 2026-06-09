@@ -13,3 +13,5 @@ def get_db():
         yield db
     finally:
         db.close()
+
+#postgresql://inkguard_user:0ChTy7XhuUZlNkgy375DsMyvgTHQe2Rk@dpg-d8k2bbl7vvec73fhceog-a/inkguard
